@@ -24,9 +24,9 @@ app.get("/", (req: Request, res: Response) => {
     });
 });
 
-app.get("/productos", async function (req: Request, res: Response) {
+app.get("/clientes", async function (req: Request, res: Response) {
   try {
-    const result = await pool.query("SELECT * FROM productos;");
+    const result = await pool.query("SELECT * FROM cliente;");
     res.json({
       message: "Conexion exitosa a la base de datos :D",
       total: result.rowCount,

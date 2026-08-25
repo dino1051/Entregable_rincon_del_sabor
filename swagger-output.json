@@ -24,7 +24,7 @@
         }
       }
     },
-    "/productos": {
+    "/clientes": {
       "get": {
         "description": "",
         "responses": {
