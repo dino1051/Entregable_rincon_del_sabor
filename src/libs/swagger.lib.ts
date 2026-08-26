@@ -6,8 +6,7 @@ const doc = {
         description: 'Documentación automática generada para el bootcamp',
         version: '1.0.0',
     },
-    host: 'localhost:3000',
-    schemes: ['http'],
+    host: 'localhost:3000'
 };
 
 const outputFile = 'swagger-output.json';

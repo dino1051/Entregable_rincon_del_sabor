@@ -1,20 +1,31 @@
 import express, { type Request, type Response } from "express"; 
 import swaggerRouter from "./routes/swagger.router.js";
 import cors from "cors"
-import { pool } from "./db.js"
-
-const port = process.env.PORT; 
-
-
+import dotenv from "dotenv";
+import clientesRouter from './routes/cliente.routes.js';
+import orden_detallesRouter from "./routes/orden_detalles.routes.js";
+import ordenRouter from "./routes/orden.routes.js";
+import platillosRouter from "./routes/platillo.routes.js";
 
 const app = express();
 
+app.use(cors());
+app.use(express.json());
+app.use('/api/clientes', clientesRouter);
+app.use('/api/orden_detalles',orden_detallesRouter);
+app.use("/api/orden", ordenRouter);
+app.use("/api/menu", platillosRouter); 
+app.use("/api/docs", swaggerRouter);
+
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Servidor corriendo en http://localhost:${PORT}`);
+});
+dotenv.config();
 // Middlewares 
 app.use(express.json());
-app.use(cors())
-
-app.use("/api/docs", swaggerRouter) 
-
+app.use(cors());
 
 app.get("/", (req: Request, res: Response) => {
     /*#swagger.tags = ['Tests']*/
@@ -22,24 +33,4 @@ app.get("/", (req: Request, res: Response) => {
         status: "Server online",
         version: "1.0.0"
     });
-});
-
-app.get("/clientes", async function (req: Request, res: Response) {
-  try {
-    const result = await pool.query("SELECT * FROM cliente;");
-    res.json({
-      message: "Conexion exitosa a la base de datos :D",
-      total: result.rowCount,
-      data: result.rows,
-    });
-  } catch (error) {
-    console.error("error al consultar PostgreSQL: ");
-    res.status(500).json({
-      message: "error al intentar conectar a la base de datos :c",
-    });
-  }
-});
-
-app.listen(port, () => {
-    console.log(`URL: http://localhost:${port}`);
 });
