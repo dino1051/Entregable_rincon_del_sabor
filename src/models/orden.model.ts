@@ -1,15 +1,18 @@
+import type { z } from "zod";
 import { pool } from "../config/db.js";
+import type { updateOrdenSchema } from "../schemas/orden.schema.js";
+
 
 export interface orden{
     id_orden : number;
     fecha_compra : string;
     hora_compra : string;
-    monto_total : number;
+    monto_total? : any;
     id_cliente: number
 }
 
 export type createOrdenInput = Omit<orden, "id_orden">;
-export type updateOrdenInput = Partial<createOrdenInput>;
+export type updateOrdenInput = z.infer<typeof updateOrdenSchema>;
 
 export const ordenModel = {
     findAll: async (): Promise<orden[]> => {

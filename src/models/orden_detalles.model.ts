@@ -1,4 +1,6 @@
+import type { z } from "zod";
 import { pool } from "../config/db.js";
+import type { updateOrden_detallesSchema } from "../schemas/orden_detalles.schema.js";
 
 export interface orden_detalles{
     id_orden_detalles : number;
@@ -8,8 +10,12 @@ export interface orden_detalles{
     id_orden : number;
 }
 
-export type createOrden_detallesInput = Omit<orden_detalles, "id_orden_detalles">;
-export type updateOrden_detallesInput = Partial<createOrden_detallesInput>;
+export interface createOrden_detallesInput{
+    cantidad_platillos : number;
+    id_platillo : number;
+    id_orden : number;
+}
+export type updateOrden_detallesInput = z.infer<typeof updateOrden_detallesSchema>;
 
 export const orden_detallesModel = {
     findAll: async (): Promise<orden_detalles[]> => {
@@ -26,7 +32,9 @@ export const orden_detallesModel = {
     return rows[0] || null;
     },
     create: async (dato: createOrden_detallesInput): Promise<orden_detalles> => {
-    const { cantidad_platillos, subtotal, id_platillo, id_orden } = dato;
+    const { cantidad_platillos, id_platillo, id_orden } = dato;
+    const precio_unitario = (await pool.query('SELECT precio_unitario FROM platillo WHERE id_platillo = $1 ',[dato.id_platillo])).rows[0].precio_unitario;
+    const subtotal = precio_unitario*dato.cantidad_platillos;
     const query =
       "INSERT INTO orden_detalles (cantidad_platillos, subtotal, id_platillo, id_orden) VALUES ($1,$2,$3,$4) RETURNING *;";
     const { rows } = await pool.query(query, [cantidad_platillos, subtotal, id_platillo, id_orden]);
@@ -45,7 +53,10 @@ export const orden_detallesModel = {
             WHERE id_orden_detalles = $5
             RETURNING *;
 `,
-      [dato.cantidad_platillos, dato.subtotal, dato.id_platillo, dato.id_orden, id],
+      [dato.cantidad_platillos ?? (await pool.query('SELECT cantidad_platillos FROM orden_detalles WHERE id_orden_detalles = $1 ',[id])).rows[0].cantidad_platillos,
+        dato.subtotal ?? (await pool.query('SELECT subtotal FROM orden_detalles WHERE id_orden_detalles = $1 ',[id])).rows[0].subtotal,
+        dato.id_platillo ?? (await pool.query('SELECT id_platillo FROM orden_detalles WHERE id_orden_detalles = $1 ',[id])).rows[0].id_platillo,
+      dato.id_orden ?? (await pool.query('SELECT id_orden FROM orden_detalles WHERE id_orden_detalles = $1 ',[id])).rows[0].id_orden]
     );
     return rows[0] || null;
   },

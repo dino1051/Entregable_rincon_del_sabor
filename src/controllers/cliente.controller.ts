@@ -1,12 +1,16 @@
 import type { Request, Response } from "express";
 import { clienteModel } from "../models/cliente.model.js";
+import {
+  createClienteSchema,
+  updateClienteSchema,
+} from "../schemas/cliente.schema.js";
 
 export async function getClientes(req: Request, res: Response) {
   // #swagger.tags = ['Clientes']
   // #swagger.summary = 'Ver todos los Clientes'
   try {
     const cliente = await clienteModel.findAll();
-    res.json({ totalCLientes: cliente.length, data: cliente });
+    res.json({ totalCitas: cliente.length, data: cliente });
   } catch (error) {
     console.error("error al consultar PostgreSQL: ");
     res.status(500).json({
@@ -39,11 +43,13 @@ export async function postCliente(req: Request, res: Response) {
   // #swagger.tags = ['Clientes']
   // #swagger.summary = 'Crear un nuevo Cliente'
   try {
-    const { nombre_cliente, email, phone } = req.body;
-    if ( !nombre_cliente || !email || !phone ){
-      res.status(400).json({ error: "faltan datos obligatorios" });
+    const result = createClienteSchema.safeParse(req.body);
+    console.log(result);
+
+    if (!result.success) {
+      return res.status(400).json({ error: result.error.issues });
     }
-    const newCliente = await clienteModel.create({ nombre_cliente, email,phone });
+    const newCliente = await clienteModel.create(result.data);
     res.status(201).json({ data: newCliente });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
@@ -57,10 +63,18 @@ export async function putCliente(req: Request, res: Response) {
     const id = Number(req.params.id);
     if (isNaN(id)) {
       res.status(400).json({ error: "EL ID DEBE SER UN VALOR NUMERICO" });
+      return;
     }
-    const clienteUpdate = await clienteModel.update(id, req.body);
+
+    const result = updateClienteSchema.safeParse(req.body);
+    if (!result.success) {
+      res.status(400).json({ error: result.error.issues });
+      return;
+    }
+
+    const clienteUpdate = await clienteModel.update(id, result.data);
     if (!clienteUpdate) {
-      res.status(404).json({ error: "cliente no encontrado" });
+      res.status(404).json({ error: "producto no encontrado" });
       return;
     }
     res.json({ data: clienteUpdate });

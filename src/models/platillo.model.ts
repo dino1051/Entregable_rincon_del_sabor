@@ -1,14 +1,16 @@
+import type { z } from "zod";
 import { pool } from "../config/db.js";
+import type { updatePlatilloSchema } from "../schemas/platillo.schema.js";
 
 export interface platillo{
     id_platillo : number;
-    nombre_platillo : number;
+    nombre_platillo : string;
     descripcion : string;
     precio_unitario : number;
 }
 
 export type createPlatilloInput = Omit<platillo, "id_platillo">;
-export type updatePlatilloInput = Partial<createPlatilloInput>;
+export type updatePlatilloInput = z.infer<typeof updatePlatilloSchema>;
 
 export const platilloModel = {
     findAll: async (): Promise<platillo[]> => {

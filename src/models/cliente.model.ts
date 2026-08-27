@@ -1,14 +1,17 @@
+import type { z } from "zod";
 import { pool } from "../config/db.js";
+import type { updateClienteSchema } from "../schemas/cliente.schema.js";
+
 
 export interface cliente{
     id_cliente : number;
     nombre_cliente : string;
-    email : string;
+    email : any;
     phone : string;
 }
 
 export type createClienteInput = Omit<cliente, "id_cliente">;
-export type updateClienteInput = Partial<createClienteInput>;
+export type updateClienteInput = z.infer<typeof updateClienteSchema>;
 
 export const clienteModel = {
     findAll: async (): Promise<cliente[]> => {
@@ -43,7 +46,9 @@ export const clienteModel = {
             WHERE id_cliente = $4
             RETURNING *;
 `,
-      [dato.nombre_cliente, dato.email, dato.phone, id],
+      [dato.nombre_cliente ?? (await pool.query('SELECT nombre_cliente FROM cliente WHERE id_cliente = $1 ',[id])).rows[0].nombre_cliente,
+        dato.email ?? (await pool.query('SELECT email FROM cliente WHERE id_cliente = $1 ',[id])).rows[0].email,
+        dato.phone ?? (await pool.query('SELECT phone FROM cliente WHERE id_cliente = $1 ',[id])).rows[0].phone]
     );
     return rows[0] || null;
   },

@@ -46,26 +46,6 @@
         ],
         "summary": "Crear un nuevo Cliente",
         "description": "",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "nombre_cliente": {
-                  "example": "any"
-                },
-                "email": {
-                  "example": "any"
-                },
-                "phone": {
-                  "example": "any"
-                }
-              }
-            }
-          }
-        ],
         "responses": {
           "201": {
             "description": "Created"
@@ -187,29 +167,6 @@
         ],
         "summary": "Crear un nuevo Orden Detalles",
         "description": "",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "cantidad_platillos": {
-                  "example": "any"
-                },
-                "subtotal": {
-                  "example": "any"
-                },
-                "id_platillo": {
-                  "example": "any"
-                },
-                "id_orden": {
-                  "example": "any"
-                }
-              }
-            }
-          }
-        ],
         "responses": {
           "201": {
             "description": "Created"
@@ -331,29 +288,6 @@
         ],
         "summary": "Crear una nueva Orden",
         "description": "",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "fecha_compra": {
-                  "example": "any"
-                },
-                "hora_compra": {
-                  "example": "any"
-                },
-                "monto_total": {
-                  "example": "any"
-                },
-                "id_cliente": {
-                  "example": "any"
-                }
-              }
-            }
-          }
-        ],
         "responses": {
           "201": {
             "description": "Created"
@@ -475,26 +409,6 @@
         ],
         "summary": "Crear un nuevo Platillo",
         "description": "",
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "nombre_platillo": {
-                  "example": "any"
-                },
-                "descripcion": {
-                  "example": "any"
-                },
-                "precio_unitario": {
-                  "example": "any"
-                }
-              }
-            }
-          }
-        ],
         "responses": {
           "201": {
             "description": "Created"

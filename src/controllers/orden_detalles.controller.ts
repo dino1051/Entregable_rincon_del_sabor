@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
 import { orden_detallesModel } from "../models/orden_detalles.model.js";
+import {
+  createOrden_detallesSchema,
+  updateOrden_detallesSchema,
+} from "../schemas/orden_detalles.schema.js";
 
 export async function getOrden_detalles(req: Request, res: Response) {
   // #swagger.tags = ['Orden Detalles']
@@ -39,34 +43,44 @@ export async function postOrden_detalles(req: Request, res: Response) {
   // #swagger.tags = ['Orden Detalles']
   // #swagger.summary = 'Crear un nuevo Orden Detalles'
   try {
-    const { cantidad_platillos, subtotal, id_platillo, id_orden } = req.body;
-    if ( !cantidad_platillos || !subtotal || !id_platillo || !id_orden ){
-      res.status(400).json({ error: "faltan datos obligatorios" });
+      const result = createOrden_detallesSchema.safeParse(req.body);
+      console.log(result);
+  
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.issues });
+      }
+      const newOrden_detalles = await orden_detallesModel.create(result.data);
+      res.status(201).json({ data: newOrden_detalles });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
-    const newOrden_detalles = await orden_detallesModel.create({ cantidad_platillos, subtotal, id_platillo, id_orden });
-    res.status(201).json({ data: newOrden_detalles });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
 }
 
 export async function putOrden_detalles(req: Request, res: Response) {
   // #swagger.tags = ['Orden Detalles']
   // #swagger.summary = 'Modificar Orden Detalles por Id'
   try {
-    const id = Number(req.params.id);
-    if (isNaN(id)) {
-      res.status(400).json({ error: "EL ID DEBE SER UN VALOR NUMERICO" });
+      const id = Number(req.params.id);
+      if (isNaN(id)) {
+        res.status(400).json({ error: "EL ID DEBE SER UN VALOR NUMERICO" });
+        return;
+      }
+  
+      const result = updateOrden_detallesSchema.safeParse(req.body);
+      if (!result.success) {
+        res.status(400).json({ error: result.error.issues });
+        return;
+      }
+  
+      const clienteUpdate = await orden_detallesModel.update(id, result.data);
+      if (!clienteUpdate) {
+        res.status(404).json({ error: "producto no encontrado" });
+        return;
+      }
+      res.json({ data: clienteUpdate });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
-    const orden_detallesUpdate = await orden_detallesModel.update(id, req.body);
-    if (!orden_detallesUpdate) {
-      res.status(404).json({ error: "cliente no encontrado" });
-      return;
-    }
-    res.json({ data: orden_detallesUpdate });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
 }
 
 export async function deleteOrden_detalles(req: Request, res: Response) {

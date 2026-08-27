@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
 import { ordenModel } from "../models/orden.model.js";
+import {
+  createOrdenSchema,
+  updateOrdenSchema,
+} from "../schemas/orden.schema.js";
 
 export async function getOrden(req: Request, res: Response) {
   // #swagger.tags = ['Orden']
@@ -39,15 +43,17 @@ export async function postOrden(req: Request, res: Response) {
   // #swagger.tags = ['Orden']
   // #swagger.summary = 'Crear una nueva Orden'
   try {
-    const { fecha_compra, hora_compra, monto_total, id_cliente } = req.body;
-    if ( !fecha_compra || !hora_compra || !monto_total || !id_cliente){
-      res.status(400).json({ error: "faltan datos obligatorios" });
+      const result = createOrdenSchema.safeParse(req.body);
+      console.log(result);
+  
+      if (!result.success) {
+        return res.status(400).json({ error: result.error.issues });
+      }
+      const newOrden = await ordenModel.create(result.data);
+      res.status(201).json({ data: newOrden });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
-    const newOrden = await ordenModel.create({ fecha_compra, hora_compra, monto_total, id_cliente });
-    res.status(201).json({ data: newOrden });
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
 }
 
 export async function putOrden(req: Request, res: Response) {
