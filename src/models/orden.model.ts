@@ -48,7 +48,10 @@ export const ordenModel = {
             WHERE id_orden = $5
             RETURNING *;
 `,
-      [dato.fecha_compra, dato.hora_compra, dato.monto_total, dato.id_cliente, id],
+      [dato.fecha_compra ?? (await pool.query('SELECT fecha_compra FROM orden WHERE id_orden = $1 ',[id])).rows[0].fecha_compra,
+        dato.hora_compra ?? (await pool.query('SELECT hora_compra FROM orden WHERE id_orden = $1 ',[id])).rows[0].hora_compra,
+        dato.monto_total ?? (await pool.query('SELECT monto_total FROM orden WHERE id_orden = $1 ',[id])).rows[0].monto_total,
+        dato.id_cliente ?? (await pool.query('SELECT id_cliente FROM orden WHERE id_orden = $1 ',[id])).rows[0].id_cliente,id]
     );
     return rows[0] || null;
   },

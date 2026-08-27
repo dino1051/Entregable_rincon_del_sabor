@@ -1,6 +1,9 @@
 import type { z } from "zod";
 import { pool } from "../config/db.js";
-import type { updateOrden_detallesSchema } from "../schemas/orden_detalles.schema.js";
+import type { 
+  updateOrden_detallesSchema,
+  createOrden_detallesSchema
+ } from "../schemas/orden_detalles.schema.js";
 
 export interface orden_detalles{
     id_orden_detalles : number;
@@ -10,12 +13,14 @@ export interface orden_detalles{
     id_orden : number;
 }
 
-export interface createOrden_detallesInput{
+export interface createOrden_detalles{
     cantidad_platillos : number;
     id_platillo : number;
     id_orden : number;
 }
 export type updateOrden_detallesInput = z.infer<typeof updateOrden_detallesSchema>;
+export type createOrden_detallesTransaction = Omit<orden_detalles, "id_platillo">;
+export type createOrden_detallesInput = z.infer<typeof createOrden_detallesSchema>;
 
 export const orden_detallesModel = {
     findAll: async (): Promise<orden_detalles[]> => {
@@ -56,15 +61,21 @@ export const orden_detallesModel = {
       [dato.cantidad_platillos ?? (await pool.query('SELECT cantidad_platillos FROM orden_detalles WHERE id_orden_detalles = $1 ',[id])).rows[0].cantidad_platillos,
         dato.subtotal ?? (await pool.query('SELECT subtotal FROM orden_detalles WHERE id_orden_detalles = $1 ',[id])).rows[0].subtotal,
         dato.id_platillo ?? (await pool.query('SELECT id_platillo FROM orden_detalles WHERE id_orden_detalles = $1 ',[id])).rows[0].id_platillo,
-      dato.id_orden ?? (await pool.query('SELECT id_orden FROM orden_detalles WHERE id_orden_detalles = $1 ',[id])).rows[0].id_orden]
+      dato.id_orden ?? (await pool.query('SELECT id_orden FROM orden_detalles WHERE id_orden_detalles = $1 ',[id])).rows[0].id_orden,id]
     );
     return rows[0] || null;
   },
   delete: async (id: number): Promise<boolean> => {
     const { rowCount } = await pool.query(
       "DELETE FROM orden_detalles WHERE id_orden_detalles = $1;",
-      [id],
+      [id]
     );
     return (rowCount ?? 0) > 0;
-  },
+  }
+  // createTransaction: async (
+  //   id: number,
+  //   dato: createOrden_detallesInput,
+  // ): Promise<orden_detalles | null> =>{
+  //   const orden = await pool.query('')
+  // }
 }

@@ -6,7 +6,7 @@ import type { updateClienteSchema } from "../schemas/cliente.schema.js";
 export interface cliente{
     id_cliente : number;
     nombre_cliente : string;
-    email : any;
+    email : string;
     phone : string;
 }
 
@@ -48,7 +48,7 @@ export const clienteModel = {
 `,
       [dato.nombre_cliente ?? (await pool.query('SELECT nombre_cliente FROM cliente WHERE id_cliente = $1 ',[id])).rows[0].nombre_cliente,
         dato.email ?? (await pool.query('SELECT email FROM cliente WHERE id_cliente = $1 ',[id])).rows[0].email,
-        dato.phone ?? (await pool.query('SELECT phone FROM cliente WHERE id_cliente = $1 ',[id])).rows[0].phone]
+        dato.phone ?? (await pool.query('SELECT phone FROM cliente WHERE id_cliente = $1 ',[id])).rows[0].phone,id]
     );
     return rows[0] || null;
   },

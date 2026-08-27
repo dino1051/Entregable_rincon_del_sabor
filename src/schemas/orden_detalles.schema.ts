@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const createOrden_detallesSchema = z.object({
     cantidad_platillos : z.number(),
-    subtotal: z.number(),
+    subtotal: z.number().optional(),
     id_platillo : z.number(),
     id_orden : z.number()
 });

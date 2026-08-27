@@ -45,7 +45,9 @@ export const platilloModel = {
             WHERE id_platillo = $4
             RETURNING *;
 `,
-      [dato.nombre_platillo, dato.descripcion, dato.precio_unitario, id],
+      [dato.nombre_platillo ?? (await pool.query('SELECT nombre_platillo FROM platillo WHERE id_platillo = $1 ',[id])).rows[0].nombre_platillo,
+        dato.descripcion ?? (await pool.query('SELECT descripcion FROM platillo WHERE id_platillo = $1 ',[id])).rows[0].descripcion,
+        dato.precio_unitario ?? (await pool.query('SELECT precio_unitario FROM cliente WHERE id_platillo = $1 ',[id])).rows[0].precio_unitario,id],
     );
     return rows[0] || null;
   },

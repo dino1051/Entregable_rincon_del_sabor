@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { clienteModel } from "../models/cliente.model.js";
 import {
   createClienteSchema,
-  updateClienteSchema,
+  updateClienteSchema
 } from "../schemas/cliente.schema.js";
 
 export async function getClientes(req: Request, res: Response) {
@@ -10,7 +10,7 @@ export async function getClientes(req: Request, res: Response) {
   // #swagger.summary = 'Ver todos los Clientes'
   try {
     const cliente = await clienteModel.findAll();
-    res.json({ totalCitas: cliente.length, data: cliente });
+    res.json({ totalClientes: cliente.length, data: cliente });
   } catch (error) {
     console.error("error al consultar PostgreSQL: ");
     res.status(500).json({
@@ -74,7 +74,7 @@ export async function putCliente(req: Request, res: Response) {
 
     const clienteUpdate = await clienteModel.update(id, result.data);
     if (!clienteUpdate) {
-      res.status(404).json({ error: "producto no encontrado" });
+      res.status(404).json({ error: "cliente no encontrado" });
       return;
     }
     res.json({ data: clienteUpdate });
